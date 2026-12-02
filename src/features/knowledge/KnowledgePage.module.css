@@ -65,6 +65,14 @@
   justify-content: space-between;
   gap: 20px;
   margin: 28px 0 31px;
+  flex-wrap: wrap;
+}
+
+/* 章节主题变多后，窄屏允许横向滚动，避免把页面撑宽 */
+.topicFilter {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .toolbar :global(.ant-input-affix-wrapper) {
   max-width: 310px;

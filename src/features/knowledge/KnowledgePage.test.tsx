@@ -203,3 +203,19 @@ describe('相关概念互链（#66）', () => {
     expect(link.getAttribute('href')).toMatch(/focus=/);
   });
 });
+
+describe('章节主题筛选（第 3–6 章）', () => {
+  it('选择「一元积分」只显示积分章节卡片', () => {
+    render(
+      <MemoryRouter initialEntries={['/knowledge?topic=integral']}>
+        <KnowledgePage />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByRole('heading', { name: '定积分与变限积分' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: '函数极限：靠近，而非到达' }),
+    ).not.toBeInTheDocument();
+  });
+});
