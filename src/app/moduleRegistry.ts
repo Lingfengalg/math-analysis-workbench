@@ -5,6 +5,7 @@ import {
   DatabaseOutlined,
   EditOutlined,
   LineChartOutlined,
+  ReadOutlined,
   RobotOutlined,
 } from '@ant-design/icons';
 
@@ -80,6 +81,16 @@ export const modules = defineModuleRegistry([
     status: 'available',
     Icon: BookOutlined,
     Page: lazy(() => import('@/features/knowledge')),
+    showOnDashboard: true,
+  },
+  {
+    id: 'exercises',
+    path: '/exercises',
+    title: '习题实战',
+    caption: '专题与例题两种练法',
+    status: 'available',
+    Icon: ReadOutlined,
+    Page: lazy(() => import('@/features/exercises')),
     showOnDashboard: true,
   },
   {
