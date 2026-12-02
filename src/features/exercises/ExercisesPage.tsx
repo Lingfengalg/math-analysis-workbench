@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Input, Pagination, Segmented, Tag } from 'antd';
+import { Input, Pagination, Segmented } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import {
   EXERCISE_CHAPTERS,
@@ -8,6 +8,7 @@ import {
   matchesExercise,
   type Exercise,
   type ExerciseChapter,
+  type ExerciseShot,
 } from '@/content/exercises';
 import styles from './ExercisesPage.module.css';
 
@@ -30,38 +31,45 @@ const chapterOptions = [
 const TOPIC_GROUP_PAGE_SIZE = 5;
 const EXAMPLE_PAGE_SIZE = 4;
 
-function Meta({ item }: { item: Exercise }) {
-  return (
-    <div className={styles.meta}>
-      <span className={styles.id}>{item.id}</span>
-      <Tag>{item.source}</Tag>
-      <span className={styles.exam}>{item.exam}</span>
-    </div>
-  );
+function base(path: string): string {
+  return `${import.meta.env.BASE_URL}${path}`;
 }
 
-function Answer({ item }: { item: Exercise }) {
-  if (!item.answer) return null;
+function Shots({
+  shots,
+  alt,
+  label,
+}: {
+  shots: ExerciseShot[];
+  alt: string;
+  label?: string;
+}) {
+  if (shots.length === 0) return null;
   return (
-    <p className={styles.answer}>
-      <b>答案</b>
-      <span>{item.answer}</span>
-    </p>
+    <div className={styles.shots}>
+      {label && <span className={styles.shotLabel}>{label}</span>}
+      {shots.map((shot) => (
+        <img
+          key={shot.src}
+          className={styles.shot}
+          src={base(shot.src)}
+          width={shot.w}
+          height={shot.h}
+          alt={alt}
+          loading="lazy"
+        />
+      ))}
+    </div>
   );
 }
 
 function TopicCard({ item }: { item: Exercise }) {
   return (
     <article className={styles.card}>
-      <Meta item={item} />
-      <p className={styles.prompt}>{item.question}</p>
+      <Shots shots={item.q} alt={`第 ${item.id} 题题目`} />
       <details className={styles.details}>
         <summary>查看答案与解析</summary>
-        <Answer item={item} />
-        <p className={styles.solution}>
-          <b>解析</b>
-          <span>{item.solution}</span>
-        </p>
+        <Shots shots={item.s} alt={`第 ${item.id} 题解析`} label="解析" />
       </details>
     </article>
   );
@@ -70,13 +78,8 @@ function TopicCard({ item }: { item: Exercise }) {
 function ExampleCard({ item }: { item: Exercise }) {
   return (
     <article className={styles.card}>
-      <Meta item={item} />
-      <p className={styles.prompt}>{item.question}</p>
-      <Answer item={item} />
-      <p className={styles.solution}>
-        <b>解析</b>
-        <span>{item.solution}</span>
-      </p>
+      <Shots shots={item.q} alt={`第 ${item.id} 题题目`} />
+      <Shots shots={item.s} alt={`第 ${item.id} 题解析`} label="解析" />
     </article>
   );
 }
@@ -135,8 +138,8 @@ export default function ExercisesPage() {
       <div className={styles.notice} role="note">
         <strong>数据来源</strong>
         <span>
-          题目与解析整理自《大邮分类集 · 工科数学分析》 Demo
-          1.2.0；「答案」由解析末尾自动摘录，仅供参考，以解析为准。
+          题目与解析为《大邮分类集 · 工科数学分析》Demo 1.2.0
+          的原书页面截图，公式与排版与原文一致。
         </span>
       </div>
 
@@ -161,7 +164,7 @@ export default function ExercisesPage() {
         />
         <Input
           aria-label="搜索题目或解析"
-          placeholder="搜索题目、知识点或解析"
+          placeholder="搜索题号、知识点或考试名称"
           prefix={<SearchOutlined />}
           value={keyword}
           allowClear

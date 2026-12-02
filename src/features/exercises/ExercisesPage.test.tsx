@@ -24,7 +24,7 @@ describe('习题实战', () => {
     render(<ExercisesPage />);
     await user.type(screen.getByLabelText('搜索题目或解析'), '1.1.1');
     expect(screen.getByRole('status')).not.toHaveTextContent('共 685 题');
-    expect(screen.getAllByText('1.1.1').length).toBeGreaterThan(0);
+    expect(screen.getAllByAltText(/第 1\.1\.1 题题目/).length).toBe(1);
   });
 
   it('专题卡可以展开答案解析', async () => {
