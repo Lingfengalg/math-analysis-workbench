@@ -15,7 +15,15 @@ import { DerivativeLab } from './DerivativeLab';
 import { LimitLab } from './LimitLab';
 import styles from './KnowledgePage.module.css';
 
-const labels = { limit: '极限', continuity: '连续', derivative: '导数' };
+const labels = {
+  limit: '极限',
+  continuity: '连续',
+  derivative: '导数',
+  integral: '一元积分',
+  ode: '常微分方程',
+  'multivariable-diff': '多元微分',
+  'multivariable-integral': '多元积分',
+} as const;
 
 export default function KnowledgePage() {
   const [search, setSearch] = useState('');
@@ -58,27 +66,29 @@ export default function KnowledgePage() {
           i
         </span>
         <p>
-          <strong>基础示例：3 张知识卡片</strong>
+          <strong>基础示例：{knowledgeCards.length} 张知识卡片</strong>
           <span>
             内容用于演示模块结构，数学内容与参考文献仍需人工核验和完善。
           </span>
         </p>
       </div>
       <div className={styles.toolbar}>
-        <Segmented
-          aria-label="知识主题"
-          value={Object.keys(labels).includes(topic) ? topic : 'all'}
-          options={[
-            { label: '全部', value: 'all' },
-            ...Object.entries(labels).map(([value, label]) => ({
-              value,
-              label,
-            })),
-          ]}
-          onChange={(value) =>
-            setParams(value === 'all' ? {} : { topic: value })
-          }
-        />
+        <div className={styles.topicFilter}>
+          <Segmented
+            aria-label="知识主题"
+            value={Object.keys(labels).includes(topic) ? topic : 'all'}
+            options={[
+              { label: '全部', value: 'all' },
+              ...Object.entries(labels).map(([value, label]) => ({
+                value,
+                label,
+              })),
+            ]}
+            onChange={(value) =>
+              setParams(value === 'all' ? {} : { topic: value })
+            }
+          />
+        </div>
         <Input
           aria-label="搜索知识卡片"
           placeholder="搜索概念、条件、例题或误区"

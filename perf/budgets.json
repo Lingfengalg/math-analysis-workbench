@@ -35,8 +35,8 @@
     {
       "label": "knowledge",
       "pattern": "^knowledge-.*\\.js$",
-      "rawKb": 290,
-      "gzipKb": 88
+      "rawKb": 320,
+      "gzipKb": 96
     },
     {
       "label": "index",

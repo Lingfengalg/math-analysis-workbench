@@ -77,3 +77,43 @@ describe('知识卡片互链（#66）', () => {
     ).toBe(false);
   });
 });
+
+describe('第 3–6 章内容（章节练习）', () => {
+  it('四个章节主题各有至少 2 张卡片，且都带参考说明', () => {
+    for (const topic of [
+      'integral',
+      'ode',
+      'multivariable-diff',
+      'multivariable-integral',
+    ] as const) {
+      const cards = knowledgeCards.filter((card) => card.topic === topic);
+      expect(cards.length).toBeGreaterThanOrEqual(2);
+      for (const card of cards) {
+        expect(card.references.length).toBeGreaterThan(0);
+        expect(card.examples.length).toBeGreaterThan(0);
+        expect(card.pitfalls.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('章节卡片包含可检索的题型关键词', () => {
+    const text = knowledgeCards
+      .filter((card) => card.topic !== 'limit')
+      .map(
+        (card) =>
+          `${card.title} ${card.examples.map((item) => item.explanation).join(' ')}`,
+      )
+      .join(' ');
+    for (const keyword of [
+      '变限积分',
+      '分部积分',
+      '分离变量',
+      '全微分',
+      'Lagrange',
+      '极坐标',
+      'Green',
+    ]) {
+      expect(text).toContain(keyword);
+    }
+  });
+});

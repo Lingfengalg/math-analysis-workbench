@@ -91,7 +91,15 @@ export type PlotWorkerResponse =
 
 export const knowledgeCardSchema = z.object({
   id: z.string().regex(/^[a-z][a-z0-9-]*$/),
-  topic: z.enum(['limit', 'continuity', 'derivative']),
+  topic: z.enum([
+    'limit',
+    'continuity',
+    'derivative',
+    'integral',
+    'ode',
+    'multivariable-diff',
+    'multivariable-integral',
+  ]),
   title: z.string().min(1),
   definition: z.string().min(1),
   formula: z.string().min(1),
