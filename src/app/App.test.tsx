@@ -15,6 +15,9 @@ vi.mock('@/features/plotting', () => ({
 vi.mock('@/features/mistakes', () => ({
   default: () => <h1>错题页测试入口</h1>,
 }));
+vi.mock('@/features/exercises', () => ({
+  default: () => <h1>习题页测试入口</h1>,
+}));
 
 beforeEach(() => {
   window.location.hash = '#/';
@@ -26,7 +29,7 @@ describe('路由、导航和首页模块入口', () => {
     render(<App />);
     const tools = await screen.findByRole('region', { name: '学习工具' });
     const toolLinks = within(tools).getAllByRole('link');
-    expect(toolLinks).toHaveLength(5);
+    expect(toolLinks).toHaveLength(6);
     expect(
       within(tools).getByRole('link', { name: /AI 助教/ }),
     ).toHaveTextContent('待开发');
@@ -44,6 +47,7 @@ describe('路由、导航和首页模块入口', () => {
     for (const [title, heading, path] of [
       ['知识导航', '知识页测试入口', '#/knowledge'],
       ['错题本', '错题页测试入口', '#/mistakes'],
+      ['习题实战', '习题页测试入口', '#/exercises'],
       ['AI 助教', 'AI 助教', '#/assistant'],
     ]) {
       fireEvent.click(
