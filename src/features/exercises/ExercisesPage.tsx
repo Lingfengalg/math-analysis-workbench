@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Input, Pagination, Segmented } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import {
   EXERCISE_CHAPTERS,
-  exercises,
+  exercisesUrl,
   groupByPoint,
   matchesExercise,
   type Exercise,
@@ -85,19 +85,39 @@ function ExampleCard({ item }: { item: Exercise }) {
 }
 
 export default function ExercisesPage() {
+  const [all, setAll] = useState<Exercise[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [view, setView] = useState<View>('topic');
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(exercisesUrl)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json() as Promise<Exercise[]>;
+      })
+      .then((data) => {
+        if (!cancelled) setAll(data);
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError('习题数据加载失败，请刷新重试。');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [chapter, setChapter] = useState<ChapterFilter>('all');
   const [keyword, setKeyword] = useState('');
   const [page, setPage] = useState(1);
 
   const filtered = useMemo(
     () =>
-      exercises.filter(
+      (all ?? []).filter(
         (item) =>
           (chapter === 'all' || item.chapter === chapter) &&
           matchesExercise(item, keyword),
       ),
-    [chapter, keyword],
+    [all, chapter, keyword],
   );
 
   const groups = useMemo(() => groupByPoint(filtered), [filtered]);
@@ -130,7 +150,7 @@ export default function ExercisesPage() {
         <p>数学分析 / 习题实战</p>
         <h1>习题实战</h1>
         <span>
-          第 1–3 章共 {exercises.length}{' '}
+          第 1–3 章共 {all?.length ?? 0}{' '}
           题，先按专题分组练习，再按例题逐题精读。
         </span>
       </header>
@@ -174,6 +194,17 @@ export default function ExercisesPage() {
           }}
         />
       </div>
+
+      {!all && !loadError && (
+        <p className={styles.summary} role="status">
+          正在加载题目…
+        </p>
+      )}
+      {loadError && (
+        <p className={styles.empty} role="alert">
+          {loadError}
+        </p>
+      )}
 
       <p className={styles.summary} role="status">
         {view === 'topic'

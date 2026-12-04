@@ -1,6 +1,6 @@
-import rawJson from './exercises.json?raw';
+import exercisesUrl from './exercises.json?url';
 
-/** 第 1–3 章习题，题目与解析均来自原书页面裁图。 */
+/** 第 1–3 章习题，题目与解析均来自原书页面截图。 */
 export type ExerciseChapter = 1 | 2 | 3;
 
 export type ExerciseShot = {
@@ -22,9 +22,11 @@ export type Exercise = {
   s: ExerciseShot[];
 };
 
-// 以原始字符串导入再解析：直接 import JSON 会被转成巨大的对象字面量，
-// 在 Vitest 的转换阶段耗时以分钟计（实测单文件导入约 13 分钟）。
-export const exercises = JSON.parse(rawJson) as Exercise[];
+/**
+ * 数据以静态资源形式加载，不打进 JS 包。
+ * 0.4 MB 的 JSON 内联进 chunk 会让总 JS 预算超标（见 perf/budgets.json）。
+ */
+export { exercisesUrl };
 
 export const EXERCISE_CHAPTERS = [1, 2, 3] as const;
 
